@@ -12,14 +12,14 @@ export function Cta() {
             Stop scrolling back. Start remembering.
           </h2>
           <p className="mx-auto mt-5 max-w-md text-lg">
-            Set up your team&apos;s hub in a couple of minutes and invite everyone with a link.
+            CollabHub is coming soon. Join the waitlist to hear when your team can try it.
           </p>
           <Button
             className="mt-8 h-12 rounded-full bg-foreground px-7 text-base font-semibold text-background hover:bg-foreground/85"
             nativeButton={false}
-            render={<Link href="/get-started" />}
+            render={<Link href="/about#waitlist" />}
           >
-            Create your team hub <ArrowRight />
+            Join the waitlist <ArrowRight />
           </Button>
         </div>
       </div>

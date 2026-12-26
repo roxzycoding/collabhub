@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { navItems } from "@/config/nav";
 import Logo from "@/components/brand/logo";
+import { appLaunched, getStartedHref } from "@/config/site";
 
 export function MobileNav() {
   const [open, setOpen] = React.useState(false);
@@ -47,18 +48,20 @@ export function MobileNav() {
         </div>
 
         <div className="flex flex-col gap-3 pt-4 border-t">
+          {appLaunched && (
+            <Button
+              variant="ghost"
+              className="w-full justify-center"
+              nativeButton={false}
+              render={<Link href="/sign-in" onClick={() => setOpen(false)} />}
+            >
+              Sign in
+            </Button>
+          )}
           <Button
-            variant="ghost"
             className="w-full justify-center"
             nativeButton={false}
-            render={<Link href="/sign-in" onClick={() => setOpen(false)} />}
-          >
-            Sign in
-          </Button>
-          <Button
-            className="w-full justify-center"
-            nativeButton={false}
-            render={<Link href="/get-started" onClick={() => setOpen(false)} />}
+            render={<Link href={getStartedHref} onClick={() => setOpen(false)} />}
           >
             Get Started
           </Button>

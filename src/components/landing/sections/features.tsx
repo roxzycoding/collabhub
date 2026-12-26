@@ -55,7 +55,7 @@ export function Features() {
     <section id="features" className="scroll-mt-20 px-5 py-20">
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">Features</p>
+          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">Features · Coming soon</p>
           <h2 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Four tools your team already needs, sharing one memory.
           </h2>

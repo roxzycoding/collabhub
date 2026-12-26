@@ -15,7 +15,7 @@ export function Hero() {
         <div className="mx-auto max-w-3xl animate-rise text-center">
           <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 font-mono text-xs text-muted-foreground shadow-soft">
             <span className="size-1.5 rounded-full bg-sidebar-primary" />
-            Chat · Calls · Tasks · Memory
+            Coming soon · Chat · Calls · Tasks · Memory
           </p>
           <h1 className="mt-6 text-5xl leading-[1.02] font-semibold tracking-tighter text-balance sm:text-6xl lg:text-7xl">
             The team hub that{" "}
@@ -32,9 +32,9 @@ export function Hero() {
             <Button
               className="h-12 rounded-full px-7 text-base font-semibold"
               nativeButton={false}
-              render={<a href="#start" />}
+              render={<Link href="/about#waitlist" />}
             >
-              Start for free <ArrowRight />
+              Join the waitlist <ArrowRight />
             </Button>
             <Button
               variant="outline"

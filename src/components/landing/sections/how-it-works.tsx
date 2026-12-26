@@ -18,7 +18,7 @@ export function HowItWorks() {
     <section id="how" className="dark scroll-mt-16 bg-background px-5 py-24 text-foreground">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
-          <p className="font-mono text-xs tracking-wide text-primary uppercase">How it works</p>
+          <p className="font-mono text-xs tracking-wide text-primary uppercase">How it works · Coming soon</p>
           <h2 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             You talk. CollabHub keeps track.
           </h2>

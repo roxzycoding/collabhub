@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { navItems } from "@/config/nav";
 import { MobileNav } from "./mobile-nav";
 import Logo from "@/components/brand/logo";
+import { appLaunched, getStartedHref } from "@/config/site";
 
 export function Navbar() {
     return (
@@ -29,10 +30,12 @@ export function Navbar() {
 
                 <div className="flex items-center justify-end gap-4">
                     <div className="hidden md:flex items-center gap-4">
-                        <Button variant="ghost" nativeButton={false} render={<Link href="/sign-in" />}>
-                            Sign in
-                        </Button>
-                        <Button size="lg" className="rounded-lg px-6" nativeButton={false} render={<Link href="/get-started" />}>
+                        {appLaunched && (
+                            <Button variant="ghost" nativeButton={false} render={<Link href="/sign-in" />}>
+                                Sign in
+                            </Button>
+                        )}
+                        <Button size="lg" className="rounded-lg px-6" nativeButton={false} render={<Link href={getStartedHref} />}>
                             Get Started
                         </Button>
                     </div>

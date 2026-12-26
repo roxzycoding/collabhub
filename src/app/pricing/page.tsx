@@ -17,7 +17,6 @@ const plans = [
     price: "€0",
     unit: "",
     summary: "Try CollabHub with a few people.",
-    cta: "Start for free",
     features: ["Up to 5 people", "30 @ai questions per user", "2 call hours for the whole team", "Fast AI model"],
   },
   {
@@ -25,7 +24,6 @@ const plans = [
     price: "€9",
     unit: "per user / month",
     summary: "For teams that work in CollabHub every day.",
-    cta: "Choose Team",
     featured: true,
     features: [
       "2–20 people",
@@ -39,7 +37,6 @@ const plans = [
     price: "€19",
     unit: "per user / month",
     summary: "For teams that ask and call a lot.",
-    cta: "Choose Business",
     features: [
       "2–20 people",
       "600 @ai questions per user",
@@ -80,6 +77,9 @@ export default function PricingPage() {
           <div aria-hidden="true" className="bg-dots absolute inset-x-0 top-0 -z-10 h-[420px] mask-b-from-40%" />
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl animate-rise text-center">
+              <p className="mb-5 inline-flex rounded-full border bg-background px-3 py-1 font-mono text-xs text-muted-foreground shadow-soft">
+                Coming soon · planned pricing
+              </p>
               <h1 className="text-5xl font-semibold tracking-tighter text-balance sm:text-6xl">
                 One memory for the whole team
               </h1>
@@ -117,9 +117,9 @@ export default function PricingPage() {
                     variant={plan.featured ? "default" : "outline"}
                     className="mt-auto h-12 rounded-full text-base font-semibold"
                     nativeButton={false}
-                    render={<Link href="/get-started" />}
+                    render={<Link href="/about#waitlist" />}
                   >
-                    {plan.cta}
+                    Join the waitlist
                   </Button>
                 </article>
               ))}
