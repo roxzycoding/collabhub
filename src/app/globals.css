@@ -6,6 +6,15 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --shadow-soft: var(--elevation-soft);
+  --shadow-lift: var(--elevation-lift);
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -73,6 +82,9 @@
   --chart-4: oklch(0.374 0.01 67.558);
   --chart-5: oklch(0.268 0.007 34.298);
   --radius: 0.875rem;
+  --destructive-foreground: oklch(0.985 0.001 106.423);
+  --elevation-soft: 0 1px 2px oklch(0.147 0.004 49.25 / 5%), 0 8px 24px -12px oklch(0.147 0.004 49.25 / 12%);
+  --elevation-lift: 0 2px 4px oklch(0.147 0.004 49.25 / 5%), 0 40px 80px -32px oklch(0.147 0.004 49.25 / 28%);
   --sidebar: oklch(0.985 0.001 106.423);
   --sidebar-foreground: oklch(0.147 0.004 49.25);
   --sidebar-primary: oklch(0.648 0.2 131.684);
@@ -84,6 +96,9 @@
 }
 
 .dark {
+  --destructive-foreground: oklch(0.985 0.001 106.423);
+  --elevation-soft: 0 1px 2px oklch(0 0 0 / 30%);
+  --elevation-lift: 0 40px 80px -32px oklch(0 0 0 / 60%);
   --background: oklch(0.147 0.004 49.25);
   --foreground: oklch(0.985 0.001 106.423);
   --card: oklch(0.216 0.006 56.043);
@@ -129,5 +144,27 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility glow-primary {
+  background-image: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 55%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-ping {
+    animation: none;
   }
 }
