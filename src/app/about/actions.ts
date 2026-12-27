@@ -1,6 +1,6 @@
 "use server";
 
-export type WaitlistState = { status: "idle" | "success" | "error"; message: string };
+export type WaitlistState = { status: "idle" | "success" | "exists" | "error"; message: string };
 
 const success: WaitlistState = { status: "success", message: "You're on the list. Thank you!" };
 
@@ -27,8 +27,9 @@ export async function joinWaitlist(_previous: WaitlistState, formData: FormData)
       headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ email }),
     });
+    if (response.ok) return success;
     // 409 means the address is already on the list.
-    if (response.ok || response.status === 409) return success;
+    if (response.status === 409) return { status: "exists", message: "This email is already on the waitlist." };
     console.error("Waitlist: Supabase returned", response.status);
     return failure;
   } catch (error) {

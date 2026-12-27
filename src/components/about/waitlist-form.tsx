@@ -1,16 +1,52 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useSyncExternalStore } from "react";
+import { Check, Info } from "lucide-react";
 import { joinWaitlist, type WaitlistState } from "@/app/about/actions";
 import { Button } from "@/components/ui/button";
 
 const initialState: WaitlistState = { status: "idle", message: "" };
 
+const storageKey = "waitlist-joined";
+
+// Storage can be blocked (for example by privacy settings), so reads and writes must not break the form.
+function hasJoined() {
+  try {
+    return localStorage.getItem(storageKey) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 export function WaitlistForm() {
   const [state, action, pending] = useActionState(joinWaitlist, initialState);
 
-  if (state.status === "success") {
-    return <p role="status" className="text-lg font-semibold">{state.message}</p>;
+  // The server can't see localStorage, so it always renders the form first.
+  const joinedBefore = useSyncExternalStore(subscribe, hasJoined, () => false);
+
+  useEffect(() => {
+    if (state.status !== "success" && state.status !== "exists") return;
+    try {
+      localStorage.setItem(storageKey, "true");
+    } catch {
+      // Not being able to remember the signup is fine.
+    }
+  }, [state.status]);
+
+  if (state.status === "success" || state.status === "exists" || joinedBefore) {
+    // A fresh signup or duplicate has its own message; otherwise this is a returning visitor.
+    const message = state.message || "You've already signed up for the waitlist.";
+    return (
+      <p role="status" className="inline-flex items-center gap-2 text-lg font-semibold">
+        {state.status === "success" ? <Check className="size-5" /> : <Info className="size-5" />}
+        {message}
+      </p>
+    );
   }
 
   return (
