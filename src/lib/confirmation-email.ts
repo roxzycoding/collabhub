@@ -90,7 +90,7 @@ export async function sendWelcomeEmail(email: string, token: string) {
   const { unsubscribe } = links(token);
   const intro = "Thank you for joining the waitlist. It means a lot at this early stage.";
   const what = "CollabHub will be one place for small teams to chat, call and plan, with an AI teammate that remembers decisions, tasks and deadlines.";
-  const next = "I'm building it on my own and in public. The app isn't ready yet, and I'll email you once when it launches.";
+  const next = "I'm building it on my own and in public. The app isn't ready yet, and I'll email you once it launches.";
   const follow = instagramUrl ? "Until then, you can follow the journey on Instagram." : "";
   const reply = "Have an idea or a problem your team keeps running into? Just reply to this email.";
 
