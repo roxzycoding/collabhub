@@ -19,7 +19,7 @@ export default function ImpressumPage() {
         {owner.country}
       </p>
       <p>
-        Email: <a href={`mailto:${owner.email}`} target="_blank" rel="noopener noreferrer">{owner.email}</a>
+        Email: <a href={`mailto:${owner.email}`}>{owner.email}</a>
       </p>
       <h2>Purpose of this website</h2>
       <p>

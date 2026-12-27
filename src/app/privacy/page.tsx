@@ -5,7 +5,7 @@ import { owner } from "@/config/site";
 export const metadata: Metadata = { title: "Privacy policy — CollabHub" };
 
 export default function PrivacyPage() {
-  const mail = <a href={`mailto:${owner.email}`} target="_blank" rel="noopener noreferrer">{owner.email}</a>;
+  const mail = <a href={`mailto:${owner.email}`}>{owner.email}</a>;
   return (
     <LegalPage title="Privacy policy">
       <p>Last updated: December 2026</p>
@@ -26,8 +26,8 @@ export default function PrivacyPage() {
       <h2>Waitlist</h2>
       <p>
         If you join, I store your email address, a confirmation code and the times of the last confirmation email, your
-        signup and your confirmation. I use this to confirm that the address is yours and to tell you once when
-        CollabHub launches. The legal basis is your consent (Art. 6(1)(a) GDPR and § 174 TKG 2021). Giving your address
+        signup and your confirmation. I use this to confirm that the address is yours, to send you a welcome email and to
+        tell you once when CollabHub launches. The legal basis is your consent (Art. 6(1)(a) GDPR and § 174 TKG 2021). Giving your address
         is voluntary.
       </p>
       <ul>

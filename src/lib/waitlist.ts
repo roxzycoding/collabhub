@@ -13,5 +13,5 @@ export async function waitlistRequest(query: Record<string, string>, init: Reque
   if (!response.ok && response.status !== 409) {
     throw new Error(`Supabase returned ${response.status}: ${await response.text()}`);
   }
-  return response.status === 409 ? [] : ((await response.json()) as { confirm_token: string; confirmed_at: string | null }[]);
+  return response.status === 409 ? [] : ((await response.json()) as { email: string; confirm_token: string; confirmed_at: string | null }[]);
 }

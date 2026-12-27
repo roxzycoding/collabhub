@@ -10,7 +10,7 @@ export const owner = {
   name: "Lukas Angerer",
   street: "Roseggerstraße 35",
   // TODO: add postal code and town, e.g. "1234 Town". Required before going live.
-  postalCity: "4320 Perg",
+  postalCity: "",
   country: "Austria",
   email: "hello@collab-hub.com.de",
 };

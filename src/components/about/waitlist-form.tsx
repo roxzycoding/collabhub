@@ -97,7 +97,7 @@ export function WaitlistForm() {
         Remember on this device that I signed up (optional)
       </label>
       <p className="mt-3 text-sm">
-        By joining, you agree that I email you to confirm your address and once when CollabHub launches. You can
+        By joining, you agree that I email you to confirm your address, to welcome you and once when CollabHub launches. You can
         unsubscribe at any time.{" "}
         <Link href="/privacy" className="underline underline-offset-4">Privacy policy</Link>
       </p>
