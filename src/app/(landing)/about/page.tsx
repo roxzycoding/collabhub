@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WaitlistForm } from "@/components/about/waitlist-form";
+import { WaitlistForm } from "@/components/landing/about/waitlist-form";
 import { Footer } from "@/components/landing/sections/footer";
 import { instagramUrl } from "@/config/site";
 

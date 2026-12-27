@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal/legal-page";
+import { LegalPage } from "@/components/landing/legal/legal-page";
 import { owner } from "@/config/site";
 
 export const metadata: Metadata = { title: "Privacy policy — CollabHub" };

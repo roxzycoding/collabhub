@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { Info, Mail } from "lucide-react";
-import { joinWaitlist, type WaitlistState } from "@/app/about/actions";
+import { joinWaitlist, type WaitlistState } from "@/app/(landing)/about/actions";
 import { Button } from "@/components/ui/button";
 
 const initialState: WaitlistState = { status: "idle", message: "" };
