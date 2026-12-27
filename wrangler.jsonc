@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "collabhub",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "collab-hub.com.de", "custom_domain": true },
+    { "pattern": "www.collab-hub.com.de", "custom_domain": true }
+  ],
+  // Not secret. Keys are added as secrets in the Cloudflare dashboard.
+  "vars": {
+    "SITE_URL": "https://collab-hub.com.de",
+    "EMAIL_FROM": "CollabHub <waitlist@updates.collab-hub.com.de>",
+    "EMAIL_REPLY_TO": "hello@collab-hub.com.de"
+  }
+}
