@@ -1,39 +1,48 @@
 "use server";
 
-export type WaitlistState = { status: "idle" | "success" | "exists" | "error"; message: string };
+import { sendConfirmationEmail } from "@/lib/confirmation-email";
+import { waitlistRequest } from "@/lib/waitlist";
 
-const success: WaitlistState = { status: "success", message: "You're on the list. Thank you!" };
+export type WaitlistState = { status: "idle" | "pending" | "exists" | "error"; message: string };
+
+const pending: WaitlistState = { status: "pending", message: "Check your inbox to confirm your spot." };
+const resendAfterMs = 10 * 60 * 1000;
 
 export async function joinWaitlist(_previous: WaitlistState, formData: FormData): Promise<WaitlistState> {
   // Honeypot: people never see this field, so only bots fill it in.
-  if (formData.get("website")) return success;
+  if (formData.get("website")) return pending;
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: "error", message: "Please enter a valid email address." };
   }
 
-  const failure: WaitlistState = { status: "error", message: "That didn't work. Please try again later." };
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) {
-    console.error("Waitlist: SUPABASE_URL or SUPABASE_SECRET_KEY is missing.");
-    return failure;
-  }
-
+  const byEmail = { email: `eq.${email}` };
   try {
-    const response = await fetch(`${url}/rest/v1/waitlist`, {
-      method: "POST",
-      headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ email }),
-    });
-    if (response.ok) return success;
-    // 409 means the address is already on the list.
-    if (response.status === 409) return { status: "exists", message: "This email is already on the waitlist." };
-    console.error("Waitlist: Supabase returned", response.status);
-    return failure;
+    await waitlistRequest({}, { method: "POST", body: JSON.stringify({ email }) });
+
+    // Claim the right to send: only unconfirmed addresses, at most once every 10 minutes.
+    const cutoff = new Date(Date.now() - resendAfterMs).toISOString();
+    const [claimed] = await waitlistRequest(
+      { ...byEmail, confirmed_at: "is.null", or: `(last_sent_at.is.null,last_sent_at.lt.${cutoff})` },
+      { method: "PATCH", body: JSON.stringify({ last_sent_at: new Date().toISOString() }) }
+    );
+
+    if (claimed) {
+      try {
+        await sendConfirmationEmail(email, claimed.confirm_token);
+      } catch (error) {
+        // Release the claim so the person can try again right away.
+        await waitlistRequest(byEmail, { method: "PATCH", body: JSON.stringify({ last_sent_at: null }) });
+        throw error;
+      }
+      return pending;
+    }
+
+    const [row] = await waitlistRequest(byEmail);
+    return row?.confirmed_at ? { status: "exists", message: "This email is already on the waitlist." } : pending;
   } catch (error) {
-    console.error("Waitlist: request failed", error);
-    return failure;
+    console.error("Waitlist:", error);
+    return { status: "error", message: "That didn't work. Please try again later." };
   }
 }

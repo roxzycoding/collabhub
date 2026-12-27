@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useSyncExternalStore } from "react";
-import { Check, Info } from "lucide-react";
+import Link from "next/link";
+import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
+import { Info, Mail } from "lucide-react";
 import { joinWaitlist, type WaitlistState } from "@/app/about/actions";
 import { Button } from "@/components/ui/button";
 
@@ -26,26 +27,45 @@ function subscribe(onChange: () => void) {
 export function WaitlistForm() {
   const [state, action, pending] = useActionState(joinWaitlist, initialState);
 
+  const [remember, setRemember] = useState(false);
+
   // The server can't see localStorage, so it always renders the form first.
   const joinedBefore = useSyncExternalStore(subscribe, hasJoined, () => false);
 
   useEffect(() => {
-    if (state.status !== "success" && state.status !== "exists") return;
+    if (!remember || (state.status !== "pending" && state.status !== "exists")) return;
     try {
       localStorage.setItem(storageKey, "true");
     } catch {
       // Not being able to remember the signup is fine.
     }
-  }, [state.status]);
+  }, [state.status, remember]);
 
-  if (state.status === "success" || state.status === "exists" || joinedBefore) {
-    // A fresh signup or duplicate has its own message; otherwise this is a returning visitor.
-    const message = state.message || "You've already signed up for the waitlist.";
+  function forget() {
+    try {
+      localStorage.removeItem(storageKey);
+      window.dispatchEvent(new Event("storage"));
+    } catch {
+      // Nothing to forget if storage is blocked.
+    }
+  }
+
+  if (state.status === "pending" || state.status === "exists" || joinedBefore) {
+    // A fresh request has its own message; otherwise this is a returning visitor.
+    const message = state.message || "You've already signed up. Check your inbox if you haven't confirmed yet.";
+    const Icon = state.status === "pending" ? Mail : Info;
     return (
-      <p role="status" className="inline-flex items-center gap-2 text-lg font-semibold">
-        {state.status === "success" ? <Check className="size-5" /> : <Info className="size-5" />}
-        {message}
-      </p>
+      <div>
+        <p role="status" className="flex items-center justify-center gap-2 text-lg font-semibold">
+          <Icon className="size-5 shrink-0" />
+          {message}
+        </p>
+        {state.status === "idle" && (
+          <button type="button" onClick={forget} className="mt-3 cursor-pointer text-sm underline underline-offset-4">
+            No email? Sign up again
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -72,7 +92,15 @@ export function WaitlistForm() {
         </Button>
       </div>
       {state.status === "error" && <p role="alert" className="mt-3 text-sm font-medium">{state.message}</p>}
-      <p className="mt-4 text-sm">I&apos;ll only use your email to send you news about CollabHub.</p>
+      <label className="mt-4 flex items-center justify-center gap-2 text-sm">
+        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+        Remember on this device that I signed up (optional)
+      </label>
+      <p className="mt-3 text-sm">
+        By joining, you agree that I email you to confirm your address and once when CollabHub launches. You can
+        unsubscribe at any time.{" "}
+        <Link href="/privacy" className="underline underline-offset-4">Privacy policy</Link>
+      </p>
     </form>
   );
 }
