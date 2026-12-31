@@ -109,3 +109,28 @@ export async function sendWelcomeEmail(email: string, token: string) {
     }),
   });
 }
+
+// Team names are typed by users, so they must not become HTML.
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+
+export async function sendInvitationEmail(email: string, workspace: string, token: string) {
+  const siteUrl = process.env.SITE_URL?.replace(/\/$/, "");
+  if (!siteUrl) throw new Error("SITE_URL is missing.");
+  const href = `${siteUrl}/invite/${token}`;
+  const name = escapeHtml(workspace);
+
+  await send({
+    to: email,
+    subject: "You're invited to a CollabHub workspace",
+    text: `Hi,\n\nyou're invited to join "${workspace}" on CollabHub:\n${href}\n\nThe link is valid for 7 days. If you don't know the team, ignore this email.\n`,
+    html: layout({
+      preview: "Join your team on CollabHub.",
+      title: "You're invited",
+      content: `<p style="${paragraph}">You're invited to join <strong>${name}</strong> on CollabHub.</p>
+      ${button(href, "Open invitation")}
+      <p style="${paragraph}">The link is valid for 7 days.</p>`,
+      footer: "A member of this workspace entered your address. If you don't know them, ignore this email.",
+    }),
+  });
+}
