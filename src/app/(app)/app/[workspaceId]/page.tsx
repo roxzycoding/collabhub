@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { changeRole, invite, removeMember, revokeInvitation } from "@/app/(app)/actions";
+import { changeRole, createChannel, invite, removeMember, revokeInvitation } from "@/app/(app)/actions";
 import { ActionForm } from "@/components/app/action-form";
 import { input, list, row } from "@/components/app/styles";
 import { Button } from "@/components/ui/button";
@@ -34,11 +35,34 @@ export default async function WorkspacePage({ params }: { params: Promise<{ work
         .gt("expires_at", new Date().toISOString())
     : { data: null };
 
+  const { data: channels, error: channelError } = await supabase
+    .from("channels")
+    .select("id, name")
+    .eq("workspace_id", workspace.id)
+    .order("created_at");
+  if (channelError) throw new Error(channelError.message);
+
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold tracking-tight">{workspace.name}</h1>
 
-      <h2 className="mt-8 text-lg font-semibold">Members</h2>
+      <h2 className="mt-8 text-lg font-semibold">Channels</h2>
+      <ul className={list}>
+        {channels.map((channel) => (
+          <li key={channel.id}>
+            <Link href={`/app/${workspace.id}/c/${channel.id}`} className="block py-3 font-medium hover:underline">
+              # {channel.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ActionForm action={createChannel} className={`${row} mt-3`}>
+        <input type="hidden" name="workspace" value={workspace.id} />
+        <input className={input} name="name" aria-label="Channel name" placeholder="new-channel" required maxLength={40} />
+        <Button type="submit" variant="outline" className="h-10">Create channel</Button>
+      </ActionForm>
+
+      <h2 className="mt-10 text-lg font-semibold">Members</h2>
       <ul className={list}>
         {members.map((member) => {
           const self = member.user_id === userId;
@@ -106,6 +130,6 @@ export default async function WorkspacePage({ params }: { params: Promise<{ work
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

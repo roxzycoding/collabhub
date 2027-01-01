@@ -11,17 +11,17 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   if (!invitation) {
     return (
-      <>
+      <div className="mx-auto max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight">This invitation doesn&apos;t work</h1>
         <p className="mt-3 text-muted-foreground">
           It may have expired, or it was sent to another address. Sign out and sign in with the invited email, or ask for a new one.
         </p>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold tracking-tight">Join {invitation.workspace_name}</h1>
       <p className="mt-3 mb-6 text-muted-foreground">You were invited as {invitation.role}.</p>
       {/* A button, not an automatic join: email scanners open links. */}
@@ -29,6 +29,6 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <input type="hidden" name="token" value={token} />
         <Button type="submit" className="h-10">Join workspace</Button>
       </ActionForm>
-    </>
+    </div>
   );
 }

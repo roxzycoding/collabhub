@@ -11,7 +11,7 @@ export default async function WorkspacesPage() {
   if (error) throw new Error(error.message);
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold tracking-tight">Your workspaces</h1>
       {workspaces.length === 0 ? (
         <p className="mt-3 text-muted-foreground">Create a workspace for your team, or open the invitation link you received.</p>
@@ -29,6 +29,6 @@ export default async function WorkspacesPage() {
         <input className={input} name="name" aria-label="Workspace name" placeholder="Team name" required minLength={2} maxLength={60} />
         <Button type="submit" className="h-10">Create workspace</Button>
       </ActionForm>
-    </>
+    </div>
   );
 }

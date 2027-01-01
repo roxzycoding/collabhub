@@ -15,7 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Button type="submit" variant="ghost">Sign out</Button>
         </form>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-6">{children}</main>
     </>
   );
 }

@@ -1,101 +1,90 @@
-# CollabHub: Phase 0 abschließen, Phase 1 einbauen
+# CollabHub: Phase 2 (Chat)
 
-## Stand vor diesem Paket
+## Was drin ist
 
-| Roadmap, Phase 0 | Stand |
-|---|---|
-| Marketing-Route-Group, Navbar im Layout | erledigt, heißt `(landing)` |
-| `(app)` Route-Group | fehlte |
-| Auf Cloudflare, `cacheComponents` aus, Warteliste läuft | erledigt |
-| Getrennte Entwicklung und Produktion | fehlte |
-| Datenbankänderungen als Migrationen | SQL lag lose in `supabase/` |
-| Fehlerprotokoll | nur `observability` in Wrangler |
+- Channels (`#general` entsteht automatisch, auch in bestehenden Workspaces)
+- Nachrichten senden, bearbeiten, löschen; ältere nachladen
+- Ungelesen-Zähler und Live-Updates über Supabase Realtime
+- Dateien bis 10 MB, 500 MB pro Workspace, privat gespeichert
+- Höchstens 30 Nachrichten pro Minute und Person, 50 Channels pro Workspace
+- 22 neue Zugriffstests
+- **Fix aus Phase 1:** `src/middlewear.ts` hieß falsch und wurde nie ausgeführt
 
-Phase 1 war noch nicht begonnen. Das Paket enthält beides.
+Nicht drin: Reaktionen, Threads (laut Roadmap erst auf Nachfrage), private Channels,
+Umbenennen oder Löschen von Channels.
 
-**Geprüft:** Lint, Typecheck, Cloudflare-Build, der Sperrschalter im lokalen Worker und die 17 Zugriffstests (in einem normalen Postgres mit nachgebautem `auth`-Schema).
-**Nicht geprüft:** Login, E-Mails, Google und die Seiten mit echtem Supabase. Das machst du in Schritt 3.
+## Geprüft und nicht geprüft
+
+**Geprüft:** Lint, Typecheck, Cloudflare-Build, der Sperrschalter im lokalen Worker und
+39 Zugriffstests (normales Postgres mit nachgebautem `auth`- und `storage`-Schema).
+Für den Build habe ich die Google-Schriften vorübergehend ausgebaut (kein Netzzugriff).
+
+**Nicht geprüft:** der Chat im Browser, Realtime und Datei-Upload mit echtem Supabase.
+Das ist Schritt 2.
+
+## 0. Zuerst: Live-Seite ansehen
+
+Öffne https://collab-hub.com.de/sign-in. Erscheint ein Login, war die App offen, obwohl
+`APP_ENABLED` aus sein sollte. Dann in Supabase unter Authentication > Users nach fremden
+Konten sehen. Nach diesem Deploy antwortet die Seite ohne `APP_ENABLED=true` mit 404.
 
 ## 1. Dateien übernehmen
 
 ```bash
-git checkout -b phase-1
+git checkout main
+git pull
+git checkout -b phase-2
+git mv src/middlewear.ts src/middleware.ts
 # ZIP ins Projektverzeichnis entpacken und vorhandene Dateien überschreiben
-git rm supabase/waitlist.sql supabase/waitlist-confirmation.sql supabase/waitlist-legal.sql
-npm ci
 ```
 
-Die drei alten SQL-Dateien stecken jetzt in `supabase/migrations/20261201000000_waitlist.sql`.
+Neue Pakete gibt es keine.
 
-## 2. Entwicklung von Produktion trennen
-
-Lokal läuft ein eigenes Supabase. Dafür brauchst du Docker Desktop.
-
-1. Falls du `.env` oder `.env.local` mit echten Schlüsseln hast: entferne sie (Werte vorher sicher notieren). Der OpenNext-Build packt diese Dateien sonst in den Live-Worker.
-2. `.env.example` nach `.env.development.local` kopieren.
-3. `npm run db:start`, dann die ausgegebenen Schlüssel „Publishable“ und „Secret“ eintragen.
-4. `npm run dev`
-
-## 3. Phase 1 lokal testen
-
-1. `npm run test:db`: alle 17 Tests müssen grün sein.
-2. Auf `http://localhost:3000/sign-in` mit `anna@a.test` anmelden. Den Code findest du unter `http://127.0.0.1:54324`.
-3. Workspace anlegen und eine zweite echte Adresse von dir einladen. Einladungen laufen über Resend, dafür muss `RESEND_API_KEY` gesetzt sein.
-4. Den Link in einem privaten Fenster öffnen, anmelden, beitreten.
-5. Prüfen: Ein drittes Konto sieht den Workspace nicht (404), ein Member kann niemanden einladen, der letzte Owner kann nicht gehen.
-
-## 4. Produktion: Datenbank
-
-Deine Warteliste existiert dort schon. Darum wird die erste Migration nur als erledigt markiert.
+## 2. Lokal testen (Docker Desktop läuft)
 
 ```bash
-npx supabase login
-npx supabase link --project-ref DEINE_PROJEKT_REF
-npx supabase migration repair --status applied 20261201000000 --remote
-npx supabase db push --remote --dry-run   # darf nur 20261229000000_teams.sql zeigen
+npm run db:start
+npm run db:reset    # löscht die lokalen Testdaten und spielt alle Migrationen ein
+npm run test:db     # 39 Tests, alle grün
+npm run dev
+```
+
+Anmeldecodes findest du unter `http://127.0.0.1:54324`. Melde zwei Konten in zwei
+Browsern an (eines normal, eines privat) und lade das zweite in den Workspace ein.
+
+- [ ] Nachricht erscheint beim anderen ohne Neuladen
+- [ ] Bearbeiten und Löschen erscheinen ebenfalls live
+- [ ] Neuen Channel anlegen, beim anderen Seite neu laden, dort schreiben: Zähler erscheint
+- [ ] Zähler verschwindet beim Öffnen des Channels
+- [ ] Datei hochladen und beim anderen Konto herunterladen
+- [ ] Member kann fremde Nachrichten nicht löschen, Owner schon
+- [ ] Netzwerk kurz trennen, der andere schreibt, verbinden: Nachricht kommt nach
+- [ ] Ansicht am Handy bzw. in schmalem Fenster
+
+## 3. Produktion
+
+Erst die Datenbank, dann der Code.
+
+```bash
+npx supabase db push --remote --dry-run   # darf nur 20270101000000_chat.sql zeigen
 npm run db:push
 ```
 
-Führe **nicht** `supabase config push` aus. Es würde deine lokalen Einstellungen (localhost) live stellen.
+Danach committen, pushen, nach `main` mergen und wie gewohnt deployen.
 
-## 5. Produktion: Supabase-Dashboard
-
-- **Authentication > URL Configuration:** Site URL `https://collab-hub.com.de`, Redirect URL `https://collab-hub.com.de/auth/callback`
-- **Email Templates:** bei „Magic Link“ und „Confirm signup“ den Inhalt von `supabase/templates/code.html` einsetzen.
-- **SMTP:** Host `smtp.resend.com`, Port `465`, Benutzer `resend`, Passwort = Resend-API-Key, Absender `login@updates.collab-hub.com.de`. Der eingebaute Mailversand von Supabase reicht nicht für fremde Nutzer.
-- **Providers > Google:** In der Google Cloud Console einen OAuth-Client (Webanwendung) anlegen, als Redirect-URI `https://DEINE_PROJEKT_REF.supabase.co/auth/v1/callback`. Client-ID und Secret in Supabase eintragen.
-
-Google lokal testen (optional): In `supabase/config.jsonc` unter `auth.external` ergänzen, in Google zusätzlich `http://127.0.0.1:54321/auth/v1/callback` erlauben, das Secret vor `npm run db:start` als Umgebungsvariable setzen.
-
-```jsonc
-"google": {
-  "enabled": true,
-  "client_id": "DEINE_CLIENT_ID",
-  "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
-  "skip_nonce_check": true
-}
+```bash
+git add -A
+git commit -m "phase-2: chat, fix middleware file name"
+git push -u origin phase-2
 ```
 
-## 6. Deployen
+Keine neuen Secrets oder Variablen. Zum Ausprobieren live: `APP_ENABLED` = `true`,
+danach wieder löschen.
 
-1. In Cloudflare beim Worker `collabhub` das Secret `SUPABASE_PUBLISHABLE_KEY` anlegen (vom Produktionsprojekt).
-2. `APP_ENABLED` noch **nicht** setzen. Dann antworten alle App-Seiten live mit 404, die Website läuft wie bisher.
-3. Branch committen, nach `main` mergen und wie gewohnt deployen (`npm run deploy`, falls Cloudflare nicht automatisch baut).
-4. Warteliste live einmal testen.
+## Gut zu wissen
 
-Zum Ausprobieren live: Secret `APP_ENABLED` = `true` setzen, danach wieder löschen.
-
-**Bevor die App dauerhaft offen ist:** Datenschutzerklärung um Konten, Google-Login, Einladungen und Session-Cookies ergänzen. Solange sie offen ist, kann sich jeder registrieren.
-
-## Fertig, wenn
-
-- `npm run test:db`, `npm run lint` und `npm run typecheck` grün sind
-- Login per Code und Google, Einladen und Beitreten funktionieren
-- die Website samt Warteliste unverändert läuft
-
-## Gut zu wissen für Phase 2
-
-- `src/middleware.ts` statt `proxy.ts` ist Absicht: Next.js meldet „deprecated“, aber OpenNext unterstützt `proxy.ts` nur experimentell.
-- Jede neue Tabelle braucht RLS, Grants und Tests in `supabase/tests/`.
-- Neue Migration: `npx supabase migration new name`, testen mit `npm run db:reset`.
-- Für Realtime im Browser kommen dann `NEXT_PUBLIC_…`-Variablen dazu.
+- Beim Löschen bleibt ein Platzhalter, Text und Datei verschwinden. In Phase 4 muss dann
+  auch der Gedächtnis-Eintrag dazu verschwinden.
+- Wer private Channels will, ändert zuerst `private.can_access_channel` und die
+  Channel-Policy.
+- Vor der Beta gehören Nachrichten und Dateien in die Datenschutzerklärung.

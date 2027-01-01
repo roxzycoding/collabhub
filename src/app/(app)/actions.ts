@@ -15,6 +15,9 @@ const messages: Record<string, string> = {
   invite_limit: "Daily invitation limit reached. Try again tomorrow.",
   last_owner: "A workspace needs at least one owner.",
   invalid_invitation: "This invitation is no longer valid.",
+  channel_limit: "A workspace can have up to 50 channels.",
+  channel_exists: "A channel with this name already exists.",
+  channel_name: "Use letters, numbers and hyphens, up to 40 characters.",
 };
 
 function explain(error: { message: string }) {
@@ -92,4 +95,13 @@ export async function acceptInvitation(_previous: string, formData: FormData) {
   const { data, error } = await supabase.rpc("accept_invitation", { token: text(formData, "token") });
   if (error) return explain(error);
   redirect(`/app/${data}`);
+}
+
+export async function createChannel(_previous: string, formData: FormData) {
+  const { supabase } = await requireUser();
+  const ws = text(formData, "workspace");
+  const name = text(formData, "name").trim().toLowerCase().replace(/\s+/g, "-");
+  const { data, error } = await supabase.rpc("create_channel", { ws, channel_name: name });
+  if (error) return explain(error);
+  redirect(`/app/${ws}/c/${data}`);
 }
