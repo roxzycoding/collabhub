@@ -2,7 +2,7 @@
 export const instagramUrl = "https://www.instagram.com/buildcollabhub/";
 
 // Set to true once the app is built: "Get Started" goes to /get-started again and "Sign in" reappears.
-export const appLaunched = false;
+export const appLaunched = true;
 export const getStartedHref = appLaunched ? "/get-started" : "/about#waitlist";
 
 // Used on the legal pages.
