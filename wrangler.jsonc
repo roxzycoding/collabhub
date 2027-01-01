@@ -13,7 +13,7 @@
   // Not secret. Keys are added as secrets in the Cloudflare dashboard.
   "vars": {
     "SITE_URL": "https://collab-hub.com.de",
-    "EMAIL_FROM": "CollabHub <waitlist@updates.collab-hub.com.de>",
+    "EMAIL_FROM": "CollabHub <waitlist@waitlist.collab-hub.com.de>",
     "EMAIL_REPLY_TO": "hello@collab-hub.com.de"
   }
 }

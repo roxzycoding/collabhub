@@ -1,7 +1,7 @@
 -- Run with: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(17);
 
 -- Every table in public must have row level security, also future ones.
 select is(
@@ -9,9 +9,9 @@ select is(
   0, 'every public table has row level security');
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000000a', 'anna@a.test'),
-  ('00000000-0000-0000-0000-00000000000b', 'ben@b.test'),
-  ('00000000-0000-0000-0000-00000000000c', 'carl@a.test');
+  ('00000000-0000-0000-0000-00000000000a', 'anna@rls-a.test'),
+  ('00000000-0000-0000-0000-00000000000b', 'ben@rls-b.test'),
+  ('00000000-0000-0000-0000-00000000000c', 'carl@rls-a.test');
 
 create function pg_temp.sign_in(user_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true)
@@ -22,7 +22,7 @@ set local role authenticated;
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 insert into ids values ('a', public.create_workspace('Team A'));
-insert into ids values ('invite', public.create_invitation((select value::uuid from ids where key = 'a'), 'carl@a.test'));
+insert into ids values ('invite', public.create_invitation((select value::uuid from ids where key = 'a'), 'carl@rls-a.test'));
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 insert into ids values ('b', public.create_workspace('Team B'));
@@ -38,7 +38,7 @@ select is((select count(*)::int from public.get_invitation((select value from id
 -- Team B changes nothing in Team A.
 select throws_ok($$ select public.accept_invitation((select value from ids where key = 'invite')) $$,
   'invalid_invitation');
-select throws_ok($$ select public.create_invitation((select value::uuid from ids where key = 'a'), 'ben@b.test') $$,
+select throws_ok($$ select public.create_invitation((select value::uuid from ids where key = 'a'), 'ben@rls-b.test') $$,
   'not_allowed');
 select throws_ok($$ select public.remove_member((select value::uuid from ids where key = 'a'), '00000000-0000-0000-0000-00000000000a') $$,
   'not_allowed');
